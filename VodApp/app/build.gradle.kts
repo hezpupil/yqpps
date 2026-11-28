@@ -1,1 +1,138 @@
-aW1wb3J0IGphdmEudXRpbC5Qcm9wZXJ0aWVzDQoNCnBsdWdpbnMgew0KICAgIC8vIEFHUCA5IOWGhee9riBLb3RsaW7vvIzkuI3og73lho3lupTnlKggb3JnLmpldGJyYWlucy5rb3RsaW4uYW5kcm9pZO+8iOS8muWGsueqge+8iQ0KICAgIGFsaWFzKGxpYnMucGx1Z2lucy5hbmRyb2lkLmFwcGxpY2F0aW9uKQ0KICAgIGFsaWFzKGxpYnMucGx1Z2lucy5rb3RsaW4uY29tcG9zZSkNCn0NCg0KLy8g5q2j5byP562+5ZCN6YWN572u5LuOIGtleXN0b3JlLnByb3BlcnRpZXMg6K+75Y+W77yI6K+l5paH5Lu25LiN5YWl5bqT77yM6KeBIC5naXRpZ25vcmXvvInjgIINCi8vIOiLpeaWh+S7tue8uuWkse+8iOS+i+WmguWIq+S6uiBjbG9uZSDkuoblt6XnqIvvvInvvIxyZWxlYXNlIOS7jeWPr+aehOW7uu+8jOWPquaYr+S6p+WHuuacquetvuWQjeWMheOAgg0KdmFsIGtleXN0b3JlUHJvcHNGaWxlID0gcm9vdFByb2plY3QuZmlsZSgia2V5c3RvcmUucHJvcGVydGllcyIpDQp2YWwga2V5c3RvcmVQcm9wcyA9IFByb3BlcnRpZXMoKS5hcHBseSB7DQogICAgaWYgKGtleXN0b3JlUHJvcHNGaWxlLmV4aXN0cygpKSB7DQogICAgICAgIGtleXN0b3JlUHJvcHNGaWxlLmlucHV0U3RyZWFtKCkudXNlIHsgbG9hZChpdCkgfQ0KICAgIH0NCn0NCnZhbCBoYXNTaWduaW5nQ29uZmlnID0ga2V5c3RvcmVQcm9wc0ZpbGUuZXhpc3RzKCkNCg0KLy8g54mI5pys5Y+36ZuG5Lit5a6a5LmJ77yMZGVmYXVsdENvbmZpZyDkuI7kuqfnianlkb3lkI3lhbHnlKjvvIzpgb/lhY3kuKTlpITkuI3lkIzmraXjgIINCi8vIOWNh+e6p+aXtuaUuei/memHjCArIHRvb2xzL3VwZGF0ZS5qc29uIOeahCB2ZXJzaW9uQ29kZS92ZXJzaW9uTmFtZS9hcGtVcmwvaW9zVXJsL2NoYW5nZWxvZ++8mw0KLy8gQ0kg57yW6K+R5a6M5Lya6Ieq5Yqo5oqKIHVwZGF0ZS5qc29uIOeahCBzaXplIOWbnuWhq+aIkOacrOasoSBBUEsg55yf5a6e5a2X6IqC5pWw77yMDQovLyDlho3ov57lkIzkuKTkuKrlronoo4XljIXkuIDotbfkuIrkvKDliLDoh6rmnInmnI3liqHlmajvvIjkuI3liJvlu7ogR2l0SHViIFJlbGVhc2XvvInjgIINCnZhbCBhcHBWZXJzaW9uQ29kZSA9IDQwDQp2YWwgYXBwVmVyc2lvbk5hbWUgPSAiMS4wLjM1Ig0KDQphbmRyb2lkIHsNCiAgICBuYW1lc3BhY2UgPSAiY29tLnlvdXF1LnZvZCINCiAgICBjb21waWxlU2RrID0gbGlicy52ZXJzaW9ucy5jb21waWxlU2RrLmdldCgpLnRvSW50KCkNCg0KICAgIGRlZmF1bHRDb25maWcgew0KICAgICAgICBhcHBsaWNhdGlvbklkID0gImNvbS55b3VxdS52b2QiDQogICAgICAgIG1pblNkayA9IGxpYnMudmVyc2lvbnMubWluU2RrLmdldCgpLnRvSW50KCkNCiAgICAgICAgdGFyZ2V0U2RrID0gbGlicy52ZXJzaW9ucy50YXJnZXRTZGsuZ2V0KCkudG9JbnQoKQ0KICAgICAgICAvLyB2ZXJzaW9uQ29kZSDlv4XpobvlpKfkuo7mnI3liqHlmaggdXBkYXRlLmpzb24g6YeM5aOw5piO55qE5YC877yM5ZCm5YiZ5Lya6KKr5Yik5a6a5Li644CM5pyJ5pu05paw44CN6ICM5Zue6YCA6KaG55uW44CCDQogICAgICAgIC8vIDEuMC4xNiDnlKggMjHvvJrmlrDlop7orr7lpIfmv4DmtLvpl6jnpoHvvIjkupHnq6/pqozor4HvvInvvIzmnKrmv4DmtLvorr7lpIfpppbmrKHlkK/liqjpnIDovpPlhaXmv4DmtLvnoIHjgIINCiAgICAgICAgdmVyc2lvbkNvZGUgPSBhcHBWZXJzaW9uQ29kZQ0KICAgICAgICB2ZXJzaW9uTmFtZSA9IGFwcFZlcnNpb25OYW1lDQogICAgfQ0KDQogICAgc2lnbmluZ0NvbmZpZ3Mgew0KICAgICAgICBpZiAoaGFzU2lnbmluZ0NvbmZpZykgew0KICAgICAgICAgICAgY3JlYXRlKCJyZWxlYXNlIikgew0KICAgICAgICAgICAgICAgIHN0b3JlRmlsZSA9IHJvb3RQcm9qZWN0LmZpbGUoa2V5c3RvcmVQcm9wcy5nZXRQcm9wZXJ0eSgic3RvcmVGaWxlIikpDQogICAgICAgICAgICAgICAgc3RvcmVQYXNzd29yZCA9IGtleXN0b3JlUHJvcHMuZ2V0UHJvcGVydHkoInN0b3JlUGFzc3dvcmQiKQ0KICAgICAgICAgICAgICAgIGtleUFsaWFzID0ga2V5c3RvcmVQcm9wcy5nZXRQcm9wZXJ0eSgia2V5QWxpYXMiKQ0KICAgICAgICAgICAgICAgIGtleVBhc3N3b3JkID0ga2V5c3RvcmVQcm9wcy5nZXRQcm9wZXJ0eSgia2V5UGFzc3dvcmQiKQ0KDQogICAgICAgICAgICAgICAgLy8g5q2j5byP5YyF5ZCv55SoIFYxK1YyK1YzIOetvuWQje+8jOWFvOWuuSBBbmRyb2lkIDcg5Lul5LiL5LiOIEFuZHJvaWQgOSsNCiAgICAgICAgICAgICAgICBlbmFibGVWMVNpZ25pbmcgPSB0cnVlDQogICAgICAgICAgICAgICAgZW5hYmxlVjJTaWduaW5nID0gdHJ1ZQ0KICAgICAgICAgICAgICAgIGVuYWJsZVYzU2lnbmluZyA9IHRydWUNCiAgICAgICAgICAgIH0NCiAgICAgICAgfQ0KICAgIH0NCg0KICAgIGJ1aWxkVHlwZXMgew0KICAgICAgICByZWxlYXNlIHsNCiAgICAgICAgICAgIGlzTWluaWZ5RW5hYmxlZCA9IGZhbHNlDQogICAgICAgICAgICBpc1Nocmlua1Jlc291cmNlcyA9IGZhbHNlDQogICAgICAgICAgICBwcm9ndWFyZEZpbGVzKA0KICAgICAgICAgICAgICAgIGdldERlZmF1bHRQcm9ndWFyZEZpbGUoInByb2d1YXJkLWFuZHJvaWQtb3B0aW1pemUudHh0IiksDQogICAgICAgICAgICAgICAgInByb2d1YXJkLXJ1bGVzLnBybyINCiAgICAgICAgICAgICkNCiAgICAgICAgICAgIGlmIChoYXNTaWduaW5nQ29uZmlnKSB7DQogICAgICAgICAgICAgICAgc2lnbmluZ0NvbmZpZyA9IHNpZ25pbmdDb25maWdzLmdldEJ5TmFtZSgicmVsZWFzZSIpDQogICAgICAgICAgICB9DQogICAgICAgIH0NCiAgICAgICAgZGVidWcgew0KICAgICAgICAgICAgLy8g5L6/5LqO5ZCM5py65a6J6KOF5a+55q+U5q2j5byP5YyFDQogICAgICAgICAgICBhcHBsaWNhdGlvbklkU3VmZml4ID0gIi5kZWJ1ZyINCiAgICAgICAgfQ0KICAgIH0NCg0KICAgIGJ1aWxkRmVhdHVyZXMgew0KICAgICAgICBjb21wb3NlID0gdHJ1ZQ0KICAgIH0NCg0KICAgIGNvbXBpbGVPcHRpb25zIHsNCiAgICAgICAgc291cmNlQ29tcGF0aWJpbGl0eSA9IEphdmFWZXJzaW9uLlZFUlNJT05fMTcNCiAgICAgICAgdGFyZ2V0Q29tcGF0aWJpbGl0eSA9IEphdmFWZXJzaW9uLlZFUlNJT05fMTcNCiAgICB9DQoNCiAgICAvLyBBR1AgOSDotbfkvb/nlKggY29tcGlsZXJPcHRpb25zIERTTO+8iGtvdGxpbk9wdGlvbnMg5bey5bqf5byD5bm25Lya5a+86Ie06ISa5pys57yW6K+R5aSx6LSl77yJDQogICAga290bGluIHsNCiAgICAgICAgY29tcGlsZXJPcHRpb25zIHsNCiAgICAgICAgICAgIGp2bVRhcmdldC5zZXQob3JnLmpldGJyYWlucy5rb3RsaW4uZ3JhZGxlLmRzbC5Kdm1UYXJnZXQuSlZNXzE3KQ0KICAgICAgICB9DQogICAgfQ0KDQogICAgcGFja2FnaW5nIHsNCiAgICAgICAgcmVzb3VyY2VzIHsNCiAgICAgICAgICAgIGV4Y2x1ZGVzICs9ICIvTUVUQS1JTkYve0FMMi4wLExHUEwyLjF9Ig0KICAgICAgICB9DQogICAgfQ0KfQ0KDQovLyDmraPlvI/ljIXmjInniYjmnKzlj7flkb3lkI3vvJp5b3VxdS08dmVyc2lvbk5hbWU+LmFwa++8iOWmgiB5b3VxdS0xLjAuMzIuYXBr77yJ77yMDQovLyDkuI4gQ0kg5Lqk5LuY5ZCN44CB5pyN5Yqh5ZmoIC9hcHAvYXBrLyDkuIvnmoTmlofku7blkI3jgIF1cGRhdGUuanNvbiDnmoQgYXBrVXJsIOWujOWFqOS4gOiHtOOAgg0KYW5kcm9pZENvbXBvbmVudHMgew0KICAgIG9uVmFyaWFudHMoc2VsZWN0b3IoKS53aXRoQnVpbGRUeXBlKCJyZWxlYXNlIikpIHsgdmFyaWFudCAtPg0KICAgICAgICB2YXJpYW50Lm91dHB1dHMuZm9yRWFjaCB7IG91dHB1dCAtPg0KICAgICAgICAgICAgb3V0cHV0Lm91dHB1dEZpbGVOYW1lLnNldCgieW91cXUtJGFwcFZlcnNpb25OYW1lLmFwayIpDQogICAgICAgIH0NCiAgICB9DQp9DQoNCmRlcGVuZGVuY2llcyB7DQogICAgaW1wbGVtZW50YXRpb24obGlicy5hbmRyb2lkeC5jb3JlLmt0eCkNCiAgICBpbXBsZW1lbnRhdGlvbihsaWJzLmFuZHJvaWR4LmFjdGl2aXR5LmNvbXBvc2UpDQogICAgaW1wbGVtZW50YXRpb24obGlicy5hbmRyb2lkeC5saWZlY3ljbGUudmlld21vZGVsLmNvbXBvc2UpDQogICAgaW1wbGVtZW50YXRpb24obGlicy5hbmRyb2lkeC5saWZlY3ljbGUucnVudGltZS5jb21wb3NlKQ0KICAgIGltcGxlbWVudGF0aW9uKGxpYnMuYW5kcm9pZHgubmF2aWdhdGlvbi5jb21wb3NlKQ0KICAgIGltcGxlbWVudGF0aW9uKGxpYnMua290bGlueC5jb3JvdXRpbmVzLmFuZHJvaWQpDQoNCiAgICAvLyBDb21wb3Nl77yIQk9NIOe7n+S4gOeJiOacrO+8iQ0KICAgIGltcGxlbWVudGF0aW9uKHBsYXRmb3JtKGxpYnMuY29tcG9zZS5ib20pKQ0KICAgIGltcGxlbWVudGF0aW9uKGxpYnMuY29tcG9zZS51aSkNCiAgICBpbXBsZW1lbnRhdGlvbihsaWJzLmNvbXBvc2UuZm91bmRhdGlvbikNCiAgICBpbXBsZW1lbnRhdGlvbihsaWJzLmNvbXBvc2UubWF0ZXJpYWwzKQ0KICAgIGltcGxlbWVudGF0aW9uKGxpYnMuY29tcG9zZS5tYXRlcmlhbC5pY29ucy5leHRlbmRlZCkNCiAgICBpbXBsZW1lbnRhdGlvbihsaWJzLmNvbXBvc2UudWkudG9vbGluZy5wcmV2aWV3KQ0KICAgIGRlYnVnSW1wbGVtZW50YXRpb24obGlicy5jb21wb3NlLnVpLnRvb2xpbmcpDQoNCiAgICAvLyDnvZHnu5wNCiAgICBpbXBsZW1lbnRhdGlvbihsaWJzLnJldHJvZml0KQ0KICAgIGltcGxlbWVudGF0aW9uKGxpYnMucmV0cm9maXQuY29udmVydGVyLm1vc2hpKQ0KICAgIGltcGxlbWVudGF0aW9uKGxpYnMub2todHRwKQ0KICAgIGltcGxlbWVudGF0aW9uKGxpYnMub2todHRwLmxvZ2dpbmcpDQogICAgaW1wbGVtZW50YXRpb24obGlicy5tb3NoaS5rb3RsaW4pDQoNCiAgICAvLyDlm77niYcNCiAgICBpbXBsZW1lbnRhdGlvbihsaWJzLmNvaWwuY29tcG9zZSkNCiAgICBpbXBsZW1lbnRhdGlvbihsaWJzLmNvaWwubmV0d29yay5va2h0dHApDQoNCiAgICAvLyDmkq3mlL7vvJpNZWRpYTMgRXhvUGxheWVy77yI5a6Y5pa557u05oqk77yM5Y6f55Sf5bqT5pSv5oyBIDE2S0Ig6aG177yJKyDmnKzlnLDlj5bmtYHku6PnkIbvvIhPa0h0dHDvvIkNCiAgICBpbXBsZW1lbnRhdGlvbihsaWJzLm1lZGlhMy5leG9wbGF5ZXIpDQogICAgaW1wbGVtZW50YXRpb24obGlicy5tZWRpYTMuZXhvcGxheWVyLmhscykNCn0NCg==
+import java.util.Properties
+
+plugins {
+    // AGP 9 内置 Kotlin，不能再应用 org.jetbrains.kotlin.android（会冲突）
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+}
+
+// 正式签名配置从 keystore.properties 读取（该文件不入库，见 .gitignore）。
+// 若文件缺失（例如别人 clone 了工程），release 仍可构建，只是产出未签名包。
+val keystorePropsFile = rootProject.file("keystore.properties")
+val keystoreProps = Properties().apply {
+    if (keystorePropsFile.exists()) {
+        keystorePropsFile.inputStream().use { load(it) }
+    }
+}
+val hasSigningConfig = keystorePropsFile.exists()
+
+// 版本号集中定义，defaultConfig 与产物命名共用，避免两处不同步。
+// 升级时改这里 + tools/update.json 的 versionCode/versionName/apkUrl/iosUrl/changelog；
+// CI 编译完会自动把 update.json 的 size 回填成本次 APK 真实字节数，
+// 再连同两个安装包一起上传到自有服务器（不创建 GitHub Release）。
+val appVersionCode = 40
+val appVersionName = "1.0.35"
+
+android {
+    namespace = "com.youqu.vod"
+    compileSdk = libs.versions.compileSdk.get().toInt()
+
+    defaultConfig {
+        applicationId = "com.youqu.vod"
+        minSdk = libs.versions.minSdk.get().toInt()
+        targetSdk = libs.versions.targetSdk.get().toInt()
+        // versionCode 必须大于服务器 update.json 里声明的值，否则会被判定为「有更新」而回退覆盖。
+        // 1.0.16 用 21：新增设备激活门禁（云端验证），未激活设备首次启动需输入激活码。
+        versionCode = appVersionCode
+        versionName = appVersionName
+    }
+
+    signingConfigs {
+        if (hasSigningConfig) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+
+                // 正式包启用 V1+V2+V3 签名，兼容 Android 7 以下与 Android 9+
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            isShrinkResources = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            if (hasSigningConfig) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
+        debug {
+            // 便于同机安装对比正式包
+            applicationIdSuffix = ".debug"
+        }
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    // AGP 9 起使用 compilerOptions DSL（kotlinOptions 已废弃并会导致脚本编译失败）
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        }
+    }
+
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+}
+
+// 正式包按版本号命名：youqu-<versionName>.apk（如 youqu-1.0.32.apk），
+// 与 CI 交付名、服务器 /app/apk/ 下的文件名、update.json 的 apkUrl 完全一致。
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.outputs.forEach { output ->
+            output.outputFileName.set("youqu-$appVersionName.apk")
+        }
+    }
+}
+
+dependencies {
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.kotlinx.coroutines.android)
+
+    // Compose（BOM 统一版本）
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.material.icons.extended)
+    implementation(libs.compose.ui.tooling.preview)
+    debugImplementation(libs.compose.ui.tooling)
+
+    // 网络
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.moshi)
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging)
+    implementation(libs.moshi.kotlin)
+
+    // 图片
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+
+    // 播放：Media3 ExoPlayer（官方维护，原生库支持 16KB 页）+ 本地取流代理（OkHttp）
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.exoplayer.hls)
+}
