@@ -177,7 +177,6 @@ final class ModulesViewModel: ObservableObject {
     func dismissPending() { pendingInstall = nil; pendingUninstall = nil }
     func consumeMessage() { message = nil }
 
-    @MainActor
     private func syncPreferences() {
         preferredSource = prefs.preferredSource
         adultConfirmed = prefs.adultConfirmed
@@ -297,7 +296,7 @@ struct ModulesView: View {
         .sheet(item: $vm.pendingInstall) { pending in installDialog(pending) }
         .alert("卸载模块？", isPresented: Binding(
             get: { vm.pendingUninstall != nil },
-            set: { _ in if !$0 { vm.dismissPending() } }
+            set: { present in if !present { vm.dismissPending() } }
         )) {
             Button("取消", role: .cancel) { vm.dismissPending() }
             Button("确认卸载", role: .destructive) { vm.confirmUninstall() }
@@ -559,6 +558,12 @@ private struct SmallButton: View {
     let text: String
     var warning = false
     let action: () -> Void
+
+    init(_ text: String, warning: Bool = false, action: @escaping () -> Void) {
+        self.text = text
+        self.warning = warning
+        self.action = action
+    }
 
     var body: some View {
         Button(action: action) {
