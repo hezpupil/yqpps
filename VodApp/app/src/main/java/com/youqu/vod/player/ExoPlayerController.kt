@@ -73,15 +73,19 @@ class ExoPlayerController(
                     )
                 )
             // 按实际媒体类型选 MediaSource：
-            // - 短剧模块 resolve 返回 .mp4（本地代理/公开试看地址），必须用 Progressive；
-            //   若误用 HlsMediaSource 解析 mp4 会失败，表现为黑屏 + 失败覆盖层。
-            // - 影视网关/local m3u8.php 返回播放列表，走 HlsMediaSource。
+            // - 只有明确是渐进式文件扩展名（短剧 resolve 的 xxx.mp4）才走 Progressive。
+            // - 其余一律走 HlsMediaSource，恢复 1.0.34 及更早的默认行为。
+            //
+            // 重要（1.0.35 回归修复）：不能按 ".m3u8" 后缀判断影视源——
+            //   影视 show.src 是一次性签名直链（形如 https://host/path?java=...），URL 无扩展名，
+            //   但内容其实是 m3u8；网关/本地代理地址 /m3u8?vid=、m3u8.php?vid=、/dm3u8?u= 同样
+            //   不以 .m3u8 结尾。这些若被误判成 Progressive 就会解析失败、表现为无法播放。
+            // 短剧地址是 127.0.0.1:port/xxx.mp4，带 .mp4，会被正确识别为 Progressive。
             val mediaItem = MediaItem.fromUri(Uri.parse(url))
-            val pathOnly = url.substringBefore('?').substringBefore('#')
-            val mediaSource = if (pathOnly.endsWith(".m3u8", ignoreCase = true)) {
-                HlsMediaSource.Factory(dsFactory).createMediaSource(mediaItem)
-            } else {
+            val mediaSource = if (isProgressiveMedia(url)) {
                 ProgressiveMediaSource.Factory(dsFactory).createMediaSource(mediaItem)
+            } else {
+                HlsMediaSource.Factory(dsFactory).createMediaSource(mediaItem)
             }
             exo.setMediaSource(mediaSource)
             exo.prepare()
@@ -124,6 +128,23 @@ class ExoPlayerController(
         runCatching { player?.release() }
         player = null
         pendingSurface = null
+    }
+
+    /**
+     * 是否为渐进式（非 HLS）媒体。
+     *
+     * 影视侧的 HLS 地址大多没有 .m3u8 后缀（签名 CDN 直链 /path?java=...、
+     * /m3u8?vid=、m3u8.php?vid=、/dm3u8?u=），所以只有明确是渐进式文件扩展名时才返回 true；
+     * 其余一律按 HLS 处理，与 1.0.34 及更早的"无条件 HlsMediaSource"行为一致。
+     * 短剧本地代理地址形如 127.0.0.1:port/xxx.mp4，带 .mp4，会被正确识别。
+     */
+    private fun isProgressiveMedia(url: String): Boolean {
+        val path = url.substringBefore('?').substringBefore('#')
+        val progressiveExts = arrayOf(
+            ".mp4", ".m4v", ".webm", ".mkv", ".mov", ".3gp",
+            ".mp3", ".m4a", ".aac", ".flac", ".ogg", ".wav"
+        )
+        return progressiveExts.any { path.endsWith(it, ignoreCase = true) }
     }
 
     private val listener = object : Player.Listener {
