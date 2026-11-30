@@ -105,9 +105,11 @@ enum NativeCore {
         }
 
         // C 函数签名：char* DuanjuRequest(char*) / void DuanjuFree(char*)
-        // withCString 提供 const char*，C ABI 声明为 char* 可直接传。
+        // withCString 提供 UnsafePointer<CChar>（const），而 Go c-archive 生成的原型是 char*，
+        // 故用 UnsafeMutablePointer(mutating:) 转换。Go 侧仅用 C.GoString 读取、不修改该内存，安全。
         let response: String = json.withCString { input in
-            guard let out = DuanjuRequest(input) else {
+            let mutableInput = UnsafeMutablePointer(mutating: input)
+            guard let out = DuanjuRequest(mutableInput) else {
                 return #"{"ok":false,"error":"短剧核心返回空"}"#
             }
             defer { DuanjuFree(out) }
