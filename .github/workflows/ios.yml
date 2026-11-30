@@ -21,18 +21,22 @@ jobs:
         working-directory: native
         env:
           CGO_ENABLED: '1'
-          GOOS: darwin
+          # 必须用 GOOS=ios：GOOS=darwin 编出的 cgo 会引用 macOS 异常处理符号
+          # (_darwin_arm_init_mach_exception_handler 等)，iOS SDK 里不存在，Xcode 链接 undefined symbol。
+          GOOS: ios
           GOARCH: arm64
           GOPROXY: https://goproxy.cn,direct
           GOSUMDB: 'off'
         run: |
           set -e
           mkdir -p ../ios/YouQuCore
+          # 自建 clang wrapper 指向真机 iphoneos SDK（不依赖 GOROOT 里默认指向模拟器的 clangwrap.sh）
           SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-          export CC="$(xcrun -f clang)"
-          export CGO_CFLAGS="-target arm64-apple-ios13.0 -isysroot $SDK"
-          export CGO_LDFLAGS="-target arm64-apple-ios13.0 -isysroot $SDK"
-          echo "SDK=$SDK"
+          CLANG=$(xcrun --sdk iphoneos --find clang)
+          printf '%s\n' '#!/bin/sh' "exec \"$CLANG\" -arch arm64 -isysroot \"$SDK\" -miphoneos-version-min=13.0 \"\$@\"" > /tmp/ios-clangwrap.sh
+          chmod +x /tmp/ios-clangwrap.sh
+          export CC=/tmp/ios-clangwrap.sh
+          echo "GOOS=ios CC=$CC SDK=$SDK"
           go build -trimpath -buildmode=c-archive -ldflags='-s -w' \
             -o ../ios/YouQuCore/libYouQuDuanju.a ./bridge
           echo "=== 静态库产物 ==="
