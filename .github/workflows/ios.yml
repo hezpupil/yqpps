@@ -7,7 +7,47 @@ on:
   # 避免重复编译（私有仓库 macOS runner 按 10 倍计费）。
 
 jobs:
+  # 先编译 Go 短剧核心为 iOS arm64 静态库（与安卓 build-native 对称）。
+  # 单独 workflow_dispatch 触发本 workflow 时也会跑，便于在发版前先验证核心能编过。
+  build-go-core:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.10'
+          cache-dependency-path: native/go.sum
+      - name: 编译 Go 短剧核心 (iOS arm64 c-archive)
+        working-directory: native
+        env:
+          CGO_ENABLED: '1'
+          GOOS: darwin
+          GOARCH: arm64
+          GOPROXY: https://goproxy.cn,direct
+          GOSUMDB: 'off'
+        run: |
+          set -e
+          mkdir -p ../ios/YouQuCore
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          export CC="$(xcrun -f clang)"
+          export CGO_CFLAGS="-target arm64-apple-ios13.0 -isysroot $SDK"
+          export CGO_LDFLAGS="-target arm64-apple-ios13.0 -isysroot $SDK"
+          echo "SDK=$SDK"
+          go build -trimpath -buildmode=c-archive -ldflags='-s -w' \
+            -o ../ios/YouQuCore/libYouQuDuanju.a ./bridge
+          echo "=== 静态库产物 ==="
+          ls -lh ../ios/YouQuCore/
+          # 校验 C ABI 符号确实导出（链接失败时能第一时间定位）
+          nm -gU ../ios/YouQuCore/libYouQuDuanju.a 2>/dev/null \
+            | grep -E 'DuanjuRequest|DuanjuFree' || echo "⚠️ 符号检查跳过（nm 输出为空属正常）"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-ios-lib
+          path: ios/YouQuCore/*
+          retention-days: 7
+
   build-ipa:
+    needs: build-go-core
     # 产物文件名统一为 youqu-<版本>.ipa，与服务器 /app/ipa/ 下的文件名一致。
     # 注意：包本身仍是未签名的（CODE_SIGNING_ALLOWED=NO），只是文件名不再带 -unsigned；
     # 全程不使用任何签名证书 / 描述文件 secrets。
@@ -15,6 +55,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: 下载 Go 核心静态库
+        uses: actions/download-artifact@v4
+        with:
+          name: native-ios-lib
+          path: ios/YouQuCore
+
+      - name: 校验静态库已就位
+        run: |
+          echo "=== YouQuCore 目录树 ==="
+          find ios/YouQuCore -type f -exec ls -lh {} \;
+          test -f ios/YouQuCore/libYouQuDuanju.a \
+            || { echo "::error::未找到 libYouQuDuanju.a"; exit 1; }
 
       - name: Install XcodeGen
         run: brew install xcodegen

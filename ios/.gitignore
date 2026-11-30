@@ -11,6 +11,9 @@ Payload/
 *.ipa
 *.app/
 
+# Go 短剧核心静态库（CI 现场编译生成，不入库）
+YouQuCore/
+
 # macOS
 .DS_Store
 

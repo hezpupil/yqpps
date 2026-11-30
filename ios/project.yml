@@ -50,6 +50,21 @@ targets:
         # CommonCrypto 通过桥接头暴露给 Swift（ImageDecryptor 解封面、TokenProvider 解凭证，均用 CCCrypt 做 AES-128-ECB）
         SWIFT_OBJC_BRIDGING_HEADER: YouQu/Resources/BridgingHeader.h
         SWIFT_EMIT_LOC_STRINGS: "YES"
+        # Go 短剧核心静态库：CI 在编译前把 libYouQuDuanju.a 放到 ios/YouQuCore/。
+        # HEADER_SEARCH_PATHS 让桥接头能找到 C ABI 声明（虽已手写，仍保留兼容）。
+        HEADER_SEARCH_PATHS:
+          - "$(PROJECT_DIR)/YouQuCore"
+        LIBRARY_SEARCH_PATHS:
+          - "$(PROJECT_DIR)/YouQuCore"
+        # 链接 Go 核心及其依赖的系统库：
+        #   -lYouQuDuanju  : Go 核心静态库
+        #   -lresolv        : Go net 包在 iOS 上解析 DNS 需要
+        #   -lz             : tls-client / fhttp 压缩依赖
+        OTHER_LDFLAGS:
+          - "$(inherited)"
+          - "-lYouQuDuanju"
+          - "-lresolv"
+          - "-lz"
         # App 图标：YouQu/Resources/Assets.xcassets/AppIcon.appiconset
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # 屏幕方向：竖屏 + 左右横屏（播放器可横屏）
