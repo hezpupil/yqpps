@@ -1,13 +1,15 @@
 name: Probe upload connectivity
 
-# 临时诊断：确认 GitHub Runner 到 yq-app.yqnb.lol 的 DNS / HTTP / HTTPS 是否可达。
-# 只访问 /upload.php?check=1（不带密钥、不上传文件），排查 CI 上传为何 0 字节回应。
+# 临时诊断：确认 GitHub Runner 到 yq-app.yqnb.lol 的 DNS / HTTP / HTTPS / 小 POST / 4MB POST 是否可达。
+# 只访问 /upload.php 或上传测试包，排查 CI 上传为何 0 字节回应。
 on:
   workflow_dispatch:
 
 jobs:
   probe:
     runs-on: ubuntu-latest
+    env:
+      UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
     steps:
       - name: DNS resolution
         run: |
@@ -16,20 +18,50 @@ jobs:
           echo "=== yq-app.91nb.lol ==="
           getent ahosts yq-app.91nb.lol || true
 
-      - name: HTTP check
+      - name: GET check (HTTP / HTTPS)
         run: |
           set +e
-          curl -v --max-time 25 "http://yq-app.yqnb.lol/upload.php?check=1" 2>&1 | tail -50
+          echo "=== HTTP ==="
+          curl -sv --max-time 25 "http://yq-app.yqnb.lol/upload.php?check=1" 2>&1 | tail -30
           echo "HTTP_EXIT=${PIPESTATUS[0]}"
-
-      - name: HTTPS check
-        run: |
-          set +e
-          curl -vk --max-time 25 "https://yq-app.yqnb.lol/upload.php?check=1" 2>&1 | tail -50
+          echo "=== HTTPS ==="
+          curl -skv --max-time 25 "https://yq-app.yqnb.lol/upload.php?check=1" 2>&1 | tail -30
           echo "HTTPS_EXIT=${PIPESTATUS[0]}"
 
-      - name: HTTPS check old domain
+      - name: POST small (HTTPS, default HTTP/2)
         run: |
           set +e
-          curl -vk --max-time 25 "https://yq-app.91nb.lol/upload.php?check=1" 2>&1 | tail -50
-          echo "OLD_EXIT=${PIPESTATUS[0]}"
+          dd if=/dev/urandom of=/tmp/small.bin bs=1024 count=1 status=none
+          echo "=== POST small https default ==="
+          curl -sv --max-time 40 -H "X-Upload-Key: $UPLOAD_KEY" \
+            -F "file=@/tmp/small.bin;filename=youqu-9.9.7.apk" \
+            "https://yq-app.yqnb.lol/upload.php" 2>&1 | tail -40
+          echo "POST_SMALL_H2_EXIT=${PIPESTATUS[0]}"
+
+      - name: POST small (HTTPS, HTTP/1.1)
+        run: |
+          set +e
+          echo "=== POST small https http1.1 ==="
+          curl -sv --http1.1 --max-time 40 -H "X-Upload-Key: $UPLOAD_KEY" \
+            -F "file=@/tmp/small.bin;filename=youqu-9.9.6.apk" \
+            "https://yq-app.yqnb.lol/upload.php" 2>&1 | tail -40
+          echo "POST_SMALL_H1_EXIT=${PIPESTATUS[0]}"
+
+      - name: POST 4MB (HTTPS, HTTP/1.1)
+        run: |
+          set +e
+          dd if=/dev/urandom of=/tmp/four.bin bs=1M count=4 status=none
+          echo "=== POST 4MB https http1.1 ==="
+          curl -sv --http1.1 --max-time 120 -H "X-Upload-Key: $UPLOAD_KEY" \
+            -F "file=@/tmp/four.bin;filename=youqu-9.9.5.apk" \
+            "https://yq-app.yqnb.lol/upload.php" 2>&1 | tail -40
+          echo "POST_4M_H1_EXIT=${PIPESTATUS[0]}"
+
+      - name: POST 4MB (HTTP, HTTP/1.1)
+        run: |
+          set +e
+          echo "=== POST 4MB http http1.1 ==="
+          curl -sv --http1.1 --max-time 120 -H "X-Upload-Key: $UPLOAD_KEY" \
+            -F "file=@/tmp/four.bin;filename=youqu-9.9.4.apk" \
+            "http://yq-app.yqnb.lol/upload.php" 2>&1 | tail -40
+          echo "POST_4M_HTTP_EXIT=${PIPESTATUS[0]}"
