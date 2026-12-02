@@ -73,50 +73,70 @@ jobs:
           print("生成的 update.json：", json.dumps(data, ensure_ascii=False))
           PY
 
-      - name: Upload to private server (4MB chunks)
+      - name: Upload to private server (1MB chunks, 6 parallel)
         env:
           UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
         run: |
-          set -e
+          set -eo pipefail
           if [ -z "$UPLOAD_KEY" ]; then
             echo "::error::缺少 UPLOAD_KEY secret，无法上传"
             exit 1
           fi
-          CHUNK=$((4 * 1024 * 1024))
+          CHUNK=$((1024 * 1024))       # 1MB 一片，失败重传代价小
+          PARALLEL=6                   # 6 个并发队列，聚合国际链路带宽
+          URL="https://yq-app.yqnb.lol/upload.php"
           tmpdir=$(mktemp -d)
           trap 'rm -rf "$tmpdir"' EXIT
-          upload_one() {
-            local f="$1"
-            local name size total i=0 part resp
-            name=$(basename "$f")
-            size=$(wc -c < "$f" | tr -d ' ')
-            total=$(( (size + CHUNK - 1) / CHUNK ))
-            echo "上传 $name ($size bytes, $total 片)"
-            split -b "$CHUNK" -d -a 4 "$f" "$tmpdir/${name}."
-            for part in "$tmpdir/${name}".[0-9]*; do
-              [ -f "$part" ] || continue
-              resp=$(curl -fsS --http1.1 --retry 2 --retry-delay 3 --connect-timeout 20 --max-time 300 \
-                -H "X-Upload-Key: $UPLOAD_KEY" \
-                -F "file=@${part}" \
-                -F "name=${name}" \
-                -F "totalSize=${size}" \
-                -F "chunkIndex=${i}" \
-                -F "chunkTotal=${total}" \
-                "https://yq-app.yqnb.lol/upload.php")
-              echo "$resp" | grep -Eq '"ok"[[:space:]]*:[[:space:]]*true' || {
-                echo "::error::分片上传失败: $name #$i"
-                exit 1
-              }
-              i=$((i + 1))
-            done
-            [ "$i" -eq "$total" ] || {
-              echo "::error::分片数量不符: $name ($i/$total)"
-              exit 1
+          export UPLOAD_KEY URL CHUNK tmpdir PARALLEL
+
+          upload_part() {
+            local idx="$1"
+            local part resp
+            part=$(printf "%s/%s.%04d" "$tmpdir" "$NAME" "$idx")
+            [ -f "$part" ] || { echo "::error::找不到分片 $idx"; return 1; }
+            resp=$(curl -fsS --http1.1 --retry 2 --retry-delay 2 --connect-timeout 20 --max-time 300 \
+              -H "X-Upload-Key: $UPLOAD_KEY" \
+              -F "file=@${part}" \
+              -F "name=${NAME}" \
+              -F "totalSize=${TOTAL_SIZE}" \
+              -F "chunkSize=${CHUNK}" \
+              -F "chunkIndex=${idx}" \
+              -F "chunkTotal=${TOTAL}" \
+              "$URL") || { echo "::error::分片 $idx 上传失败"; return 1; }
+            echo "$resp" | grep -Eq '"ok"[[:space:]]*:[[:space:]]*true' || {
+              echo "::error::分片 $idx 响应异常: $resp"; return 1;
             }
-            rm -f "$tmpdir/${name}".[0-9]*
+            echo "片 $idx/$TOTAL ok"
           }
+          export -f upload_part
+
+          upload_one() {
+            local f="$1" resp
+            NAME=$(basename "$f")
+            TOTAL_SIZE=$(wc -c < "$f" | tr -d ' ')
+            TOTAL=$(( (TOTAL_SIZE + CHUNK - 1) / CHUNK ))
+            export NAME TOTAL_SIZE TOTAL
+            echo "上传 $NAME ($TOTAL_SIZE bytes, $TOTAL 片, ${PARALLEL} 并发)"
+            rm -f "$tmpdir/${NAME}".[0-9]* 2>/dev/null || true
+            split -b "$CHUNK" -d -a 4 "$f" "$tmpdir/${NAME}."
+            seq 0 $((TOTAL - 1)) | xargs -P "$PARALLEL" -I{} bash -c 'upload_part "$@"' _ {}
+            resp=$(curl -fsS --http1.1 --retry 2 --retry-delay 2 --connect-timeout 20 --max-time 120 \
+              -H "X-Upload-Key: $UPLOAD_KEY" \
+              -F "finalize=1" \
+              -F "name=${NAME}" \
+              -F "totalSize=${TOTAL_SIZE}" \
+              -F "chunkSize=${CHUNK}" \
+              -F "chunkTotal=${TOTAL}" \
+              "$URL") || { echo "::error::合并失败: $NAME"; return 1; }
+            echo "$resp"
+            echo "$resp" | grep -Eq '"ok"[[:space:]]*:[[:space:]]*true' || {
+              echo "::error::合并响应异常: $resp"; return 1;
+            }
+            rm -f "$tmpdir/${NAME}".[0-9]* 2>/dev/null || true
+          }
+
           for f in dist/*.apk dist/*.ipa dist/update.json; do
             [ -f "$f" ] || continue
             upload_one "$f"
           done
-          echo "=== 已分片上传 APK / IPA / update.json，全程未创建 GitHub Release ==="
+          echo "=== 已并发分片上传 APK / IPA / update.json，全程未创建 GitHub Release ==="
