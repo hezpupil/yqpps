@@ -1,0 +1,35 @@
+name: Probe upload connectivity
+
+# 临时诊断：确认 GitHub Runner 到 yq-app.yqnb.lol 的 DNS / HTTP / HTTPS 是否可达。
+# 只访问 /upload.php?check=1（不带密钥、不上传文件），排查 CI 上传为何 0 字节回应。
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: DNS resolution
+        run: |
+          echo "=== yq-app.yqnb.lol ==="
+          getent ahosts yq-app.yqnb.lol || true
+          echo "=== yq-app.91nb.lol ==="
+          getent ahosts yq-app.91nb.lol || true
+
+      - name: HTTP check
+        run: |
+          set +e
+          curl -v --max-time 25 "http://yq-app.yqnb.lol/upload.php?check=1" 2>&1 | tail -50
+          echo "HTTP_EXIT=${PIPESTATUS[0]}"
+
+      - name: HTTPS check
+        run: |
+          set +e
+          curl -vk --max-time 25 "https://yq-app.yqnb.lol/upload.php?check=1" 2>&1 | tail -50
+          echo "HTTPS_EXIT=${PIPESTATUS[0]}"
+
+      - name: HTTPS check old domain
+        run: |
+          set +e
+          curl -vk --max-time 25 "https://yq-app.91nb.lol/upload.php?check=1" 2>&1 | tail -50
+          echo "OLD_EXIT=${PIPESTATUS[0]}"
