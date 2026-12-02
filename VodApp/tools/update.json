@@ -1,9 +1,9 @@
 {
-  "versionCode": 41,
-  "versionName": "1.0.36",
-  "apkUrl": "https://yq-app.yqnb.lol/app/apk/youqu-1.0.36.apk",
-  "iosUrl": "https://yq-app.yqnb.lol/app/ipa/youqu-1.0.36.ipa",
-  "changelog": "1.0.36 更新说明：\n· 修复普通影视视频无法播放的问题\n· 恢复正常视频的 HLS 播放，短剧播放不受影响",
+  "versionCode": 42,
+  "versionName": "1.0.37",
+  "apkUrl": "https://yq-app.yqnb.lol/app/apk/youqu-1.0.37.apk",
+  "iosUrl": "https://yq-app.yqnb.lol/app/ipa/youqu-1.0.37.ipa",
+  "changelog": "1.0.37 更新说明：\n· 修复封面图片全部不显示（上游图片域名变更）\n· 修复视频无法播放（分片域名变更）\n· 域名改为服务端动态下发，以后换源无需再升版本",
   "force": true,
   "size": 66958755
 }

@@ -24,11 +24,15 @@ enum DirectConfig {
     /// 可选访问密钥，与服务器 config.php 的 token_access_key 对应；空表示不校验
     static let tokenAccessKey = ""
 
-    /// 图片域名白名单（image.php 原始行为）
-    static let imageHost = "beta.100njp.com"
+    /// 图片域名兜底值。
+    /// 2026-12-02 上游封面域名由 beta.100njp.com 迁到 js.byznzb.com。
+    /// 运行时优先用 token.php 下发的 image_host（见 TokenProvider），此值仅作冷启动兜底。
+    static let imageHost = "js.byznzb.com"
 
-    /// 流媒体域名白名单（KEY / 分片）
-    static let segmentHosts: Set<String> = ["mail.xxcjpt.com", "dev.100njp.com"]
+    /// 流媒体域名兜底（KEY / 分片）。
+    /// 2026-12-02 抓包：m3u8/KEY 走 mail.xxcjpt.com，分片走 css.byznzb.com；
+    /// dev.100njp.com 已停止 DNS 解析，移除。
+    static let segmentHosts: Set<String> = ["mail.xxcjpt.com", "css.byznzb.com"]
 
     /// KEY 相对地址时补齐的主机
     static let keyFallbackHost = "https://mail.xxcjpt.com"

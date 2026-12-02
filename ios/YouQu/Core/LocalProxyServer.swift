@@ -469,7 +469,8 @@ final class LocalProxyServer {
     private func allowedSegmentHost(_ url: String) async -> Bool {
         guard DirectConfig.isHTTPS(url), let host = DirectConfig.host(of: url) else { return false }
         if DirectConfig.segmentHosts.contains(host) { return true }
-        if host.hasSuffix(".100njp.com") || host.hasSuffix(".xxcjpt.com") { return true }
+        // 2026-12-02：分片迁到 css.byznzb.com、封面到 js.byznzb.com，按后缀统一放行
+        if host.hasSuffix(".100njp.com") || host.hasSuffix(".xxcjpt.com") || host.hasSuffix(".byznzb.com") { return true }
         if let cred = try? await TokenProvider.shared.get(), cred.streamHosts.contains(host) { return true }
         return false
     }
@@ -477,6 +478,8 @@ final class LocalProxyServer {
     private func allowedImageHost(_ url: String) async -> Bool {
         guard DirectConfig.isHTTPS(url), let host = DirectConfig.host(of: url) else { return false }
         if host == DirectConfig.imageHost { return true }
+        // 兼容服务端下发的域名 + 新 CDN 后缀（老用户本地缓存旧域名时仍能显示新图）
+        if host.hasSuffix(".byznzb.com") { return true }
         if let cred = try? await TokenProvider.shared.get(), host == cred.imageHost { return true }
         return false
     }

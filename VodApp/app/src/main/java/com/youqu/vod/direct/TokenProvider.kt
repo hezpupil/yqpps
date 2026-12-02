@@ -57,14 +57,20 @@ class TokenProvider(
     data class Credential(
         val token: String,
         val device: String,
-        val baseUrl: String
+        val baseUrl: String,
+        // 2026-12-02：上游图片/流域名会变，服务端 token.php 下发，客户端优先采用。
+        // 与 iOS TokenProvider.Credential 字段对齐；空串表示服务端未下发，回退 DirectConfig 兜底。
+        val imageHost: String = "",
+        val streamHosts: Set<String> = emptySet()
     )
 
     /** credential 接口一次请求的完整结果（账号密码是密文，解密后才成为明文） */
     private class CredPayload(
         val cipher: String,
         val device: String,
-        val baseUrl: String
+        val baseUrl: String,
+        val imageHost: String,
+        val streamHosts: Set<String>
     )
 
     @Volatile
@@ -94,6 +100,7 @@ class TokenProvider(
                     // 仓库读取失败不致命（兼容旧版 token.php /  transient 网络），回退到 credential 登录。
                     runCatching { fetchRepositoryToken(base) }.getOrNull()?.let { repo ->
                         cached = repo
+                        persistMeta(repo)
                         return repo
                     }
                 }
@@ -139,9 +146,12 @@ class TokenProvider(
                 val credential = Credential(
                     token = finalToken,
                     device = usedDevice,
-                    baseUrl = payload.baseUrl
+                    baseUrl = payload.baseUrl,
+                    imageHost = payload.imageHost,
+                    streamHosts = payload.streamHosts
                 )
                 cached = credential
+                persistMeta(credential)
                 return credential
             } catch (e: Exception) {
                 lastError = e.message ?: e.javaClass.simpleName
@@ -161,7 +171,12 @@ class TokenProvider(
         val device = json.optString("device", "").trim().ifBlank { randomDevice() }
         val baseUrl = json.optString("base_url", DirectConfig.DEFAULT_UPSTREAM)
             .trim().trimEnd('/').ifBlank { DirectConfig.DEFAULT_UPSTREAM }
-        return Credential(token, device, baseUrl)
+        // 服务端下发优先；未下发时用上次持久化的缓存值，再回退硬编码兜底。
+        val imageHost = json.optString("image_host", "")
+            .trim().ifBlank { cachedMetaImageHost() }
+        val streamHosts = parseHosts(json.optJSONArray("stream_hosts"))
+            .ifEmpty { cachedMetaStreamHosts() }
+        return Credential(token, device, baseUrl, imageHost, streamHosts)
     }
 
     /** 请求 token.php?action=credential 并解析全部字段 */
@@ -174,8 +189,43 @@ class TokenProvider(
         val device = json.optString("device", "").trim().ifBlank { randomDevice() }
         val baseUrl = json.optString("base_url", DirectConfig.DEFAULT_UPSTREAM)
             .trim().trimEnd('/').ifBlank { DirectConfig.DEFAULT_UPSTREAM }
-        return CredPayload(cipher = cipher, device = device, baseUrl = baseUrl)
+        val imageHost = json.optString("image_host", "").trim()
+        val streamHosts = parseHosts(json.optJSONArray("stream_hosts"))
+        return CredPayload(cipher = cipher, device = device, baseUrl = baseUrl,
+            imageHost = imageHost, streamHosts = streamHosts)
     }
+
+    /** JSONArray<String> → Set，去空白去重 */
+    private fun parseHosts(arr: org.json.JSONArray?): Set<String> {
+        if (arr == null) return emptySet()
+        val out = LinkedHashSet<String>()
+        for (i in 0 until arr.length()) {
+            val h = arr.optString(i).trim().lowercase()
+            if (h.isNotEmpty()) out.add(h)
+        }
+        return out
+    }
+
+    /* ---------- 下发域名的本地缓存（换域名后老版本无需发版即可生效） ---------- */
+
+    private fun metaPrefs() = appContext.getSharedPreferences("yq_direct_meta", Context.MODE_PRIVATE)
+
+    private fun persistMeta(c: Credential) {
+        try {
+            metaPrefs().edit()
+                .putString("image_host", c.imageHost)
+                .putStringSet("stream_hosts", c.streamHosts)
+                .apply()
+        } catch (_: Exception) { }
+    }
+
+    private fun cachedMetaImageHost(): String = try {
+        metaPrefs().getString("image_host", "").orEmpty()
+    } catch (_: Exception) { "" }
+
+    private fun cachedMetaStreamHosts(): Set<String> = try {
+        metaPrefs().getStringSet("stream_hosts", emptySet()) ?: emptySet()
+    } catch (_: Exception) { emptySet() }
 
     /** 上报旧 token 失效（尽力而为，失败不影响刷新主流程） */
     private fun reportInvalid(base: String, token: String) {

@@ -31,11 +31,16 @@ object DirectConfig {
      */
     const val CREDENTIAL_AES_KEY = "yq-cred-8kM2pX7z"
 
-    /** 图片域名白名单（image.php 原始行为） */
-    const val IMAGE_HOST = "beta.100njp.com"
+    /**
+     * 图片域名兜底值。
+     * 2026-12-02 上游封面域名由 beta.100njp.com 迁到 js.byznzb.com。
+     * 运行时优先用 token.php 下发的 image_host（见 TokenProvider.Credential），此值仅作冷启动兜底。
+     */
+    const val IMAGE_HOST = "js.byznzb.com"
+    val IMAGE_HOSTS_FALLBACK = setOf("js.byznzb.com", "beta.100njp.com")
 
-    /** 流媒体域名白名单（KEY / 分片） */
-    val SEGMENT_HOSTS = setOf("mail.xxcjpt.com", "dev.100njp.com")
+    /** 流媒体域名兜底（KEY / 分片）。dev.100njp.com 已停止解析，仅保留实测正常的 mail。 */
+    val SEGMENT_HOSTS = setOf("mail.xxcjpt.com")
 
     /** KEY 相对地址时补齐的主机 */
     const val KEY_FALLBACK_HOST = "https://mail.xxcjpt.com"

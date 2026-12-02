@@ -323,6 +323,28 @@ class LocalGateway(
         if (d.optInt("pages", 0) <= 0) d.put("pages", 1)
     }
 
+    /* ---------------- 白名单域名：服务端下发优先，硬编码兜底 ---------------- */
+
+    /** 图片域名集合：token.php 下发的 image_host 优先，兼容历史缓存的旧域名 */
+    private fun allowedImageHosts(): Set<String> {
+        val out = LinkedHashSet<String>()
+        out.addAll(DirectConfig.IMAGE_HOSTS_FALLBACK)
+        try {
+            tokens.get().imageHost.trim().lowercase().takeIf { it.isNotEmpty() }?.let { out.add(it) }
+        } catch (_: Exception) { }
+        return out
+    }
+
+    /** 流域名集合：token.php 下发的 stream_hosts 优先，硬编码兜底 */
+    private fun allowedSegmentHosts(): Set<String> {
+        val out = LinkedHashSet<String>()
+        out.addAll(DirectConfig.SEGMENT_HOSTS)
+        try {
+            out.addAll(tokens.get().streamHosts)
+        } catch (_: Exception) { }
+        return out
+    }
+
     /* ---------------- /img：图片解密 ---------------- */
 
     private fun handleImage(req: Req, out: OutputStream) {
@@ -333,7 +355,8 @@ class LocalGateway(
             return
         }
         val host = hostOf(url)
-        if (host != DirectConfig.IMAGE_HOST || !url.startsWith("https://")) {
+        // 2026-12-02：图片域名由服务端下发优先，硬编码仅兜底（换域名无需发版）
+        if (host.isEmpty() || host !in allowedImageHosts() || !url.startsWith("https://")) {
             writeSimple(out, 403, "host not allowed")
             return
         }
@@ -445,8 +468,8 @@ class LocalGateway(
             return
         }
         val host = hostOf(src)
-        val allowed = host in DirectConfig.SEGMENT_HOSTS ||
-            host.endsWith(".100njp.com") || host.endsWith(".xxcjpt.com")
+        val allowed = host in allowedSegmentHosts() ||
+            host.endsWith(".100njp.com") || host.endsWith(".xxcjpt.com") || host.endsWith(".byznzb.com")
         if (!allowed || !src.startsWith("https://")) {
             writeSimple(out, 403, "host not allowed")
             return
@@ -492,8 +515,8 @@ class LocalGateway(
             return
         }
         val host = hostOf(url)
-        val allowed = host in DirectConfig.SEGMENT_HOSTS ||
-            host.endsWith(".100njp.com") || host.endsWith(".xxcjpt.com")
+        val allowed = host in allowedSegmentHosts() ||
+            host.endsWith(".100njp.com") || host.endsWith(".xxcjpt.com") || host.endsWith(".byznzb.com")
         if (!allowed || !url.startsWith("https://")) {
             writeSimple(out, 403, "host not allowed")
             return

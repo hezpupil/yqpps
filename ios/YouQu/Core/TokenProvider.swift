@@ -384,6 +384,15 @@ actor TokenProvider {
         guard let token = defaults.string(forKey: kToken),
               let device = defaults.string(forKey: kDevice),
               !token.isEmpty, !device.isEmpty else { return nil }
+        let cachedImageHost = defaults.string(forKey: kImageHost) ?? ""
+        // 2026-12-02 上游图片域名迁移：本地缓存的还是旧域名时丢弃缓存，
+        // 强制走网络从 token.php 拉取新下发值（老用户无需重装即可恢复封面）。
+        // 注意只清 meta 字段，token/device 保留，避免触发重新登录。
+        let staleImageHosts = ["beta.100njp.com"]
+        if staleImageHosts.contains(cachedImageHost) {
+            defaults.removeObject(forKey: kImageHost)
+            defaults.removeObject(forKey: kStreamHosts)
+        }
         return Credential(
             token: token,
             device: device,
