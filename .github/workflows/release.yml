@@ -73,7 +73,7 @@ jobs:
           print("生成的 update.json：", json.dumps(data, ensure_ascii=False))
           PY
 
-      - name: Upload to private server
+      - name: Upload to private server (4MB chunks)
         env:
           UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
         run: |
@@ -82,17 +82,41 @@ jobs:
             echo "::error::缺少 UPLOAD_KEY secret，无法上传"
             exit 1
           fi
-          for f in dist/*.apk dist/*.ipa dist/update.json; do
-            [ -f "$f" ] || continue
-            echo "上传 $f ($(wc -c < "$f" | tr -d ' ') bytes)"
-            resp=$(curl -fsS --retry 3 --retry-delay 5 --max-time 300 \
-              -H "X-Upload-Key: $UPLOAD_KEY" \
-              -F "file=@${f}" \
-              "https://yq-app.yqnb.lol/upload.php")
-            echo "$resp"
-            echo "$resp" | grep -Eq '"ok"[[:space:]]*:[[:space:]]*true' || {
-              echo "::error::上传未成功: $f"
+          CHUNK=$((4 * 1024 * 1024))
+          tmpdir=$(mktemp -d)
+          trap 'rm -rf "$tmpdir"' EXIT
+          upload_one() {
+            local f="$1"
+            local name size total i=0 part resp
+            name=$(basename "$f")
+            size=$(wc -c < "$f" | tr -d ' ')
+            total=$(( (size + CHUNK - 1) / CHUNK ))
+            echo "上传 $name ($size bytes, $total 片)"
+            split -b "$CHUNK" -d -a 4 "$f" "$tmpdir/${name}."
+            for part in "$tmpdir/${name}".[0-9]*; do
+              [ -f "$part" ] || continue
+              resp=$(curl -fsS --retry 3 --retry-delay 3 --connect-timeout 20 --max-time 120 \
+                -H "X-Upload-Key: $UPLOAD_KEY" \
+                -F "file=@${part}" \
+                -F "name=${name}" \
+                -F "totalSize=${size}" \
+                -F "chunkIndex=${i}" \
+                -F "chunkTotal=${total}" \
+                "https://yq-app.yqnb.lol/upload.php")
+              echo "$resp" | grep -Eq '"ok"[[:space:]]*:[[:space:]]*true' || {
+                echo "::error::分片上传失败: $name #$i"
+                exit 1
+              }
+              i=$((i + 1))
+            done
+            [ "$i" -eq "$total" ] || {
+              echo "::error::分片数量不符: $name ($i/$total)"
               exit 1
             }
+            rm -f "$tmpdir/${name}".[0-9]*
+          }
+          for f in dist/*.apk dist/*.ipa dist/update.json; do
+            [ -f "$f" ] || continue
+            upload_one "$f"
           done
-          echo "=== 已上传 APK / IPA / update.json，全程未创建 GitHub Release ==="
+          echo "=== 已分片上传 APK / IPA / update.json，全程未创建 GitHub Release ==="
