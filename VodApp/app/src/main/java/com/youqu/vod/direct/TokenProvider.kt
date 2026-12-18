@@ -27,7 +27,7 @@ import javax.crypto.spec.SecretKeySpec
  *
  *   一、get() 先向仓库取缓存 token（可能是本机或其他设备之前回传的），有效直接用；
  *   二、仓库为空 / need_refresh → 调 credential 接口拿【加密的账号密码】+ device + base_url；
- *   三、App 在内存解密账号密码，用【手机自身网络出口】POST /java/v2/login 换 token；
+ *   三、App 在内存解密账号密码，用【手机自身网络出口】POST /java/sign/login 换 token；
  *   四、把新 token 通过 action=save 回传仓库，供后期 / 其他设备复用；
  *   五、App 用 token 请求上游鉴权失效时，UpstreamClient 调 get(forceRefresh=true)：
  *       先 action=invalidate 上报旧 token 失效，再走二~四重新登录并覆盖仓库。
@@ -307,7 +307,7 @@ class TokenProvider(
     }
 
     /**
-     * 用【手机自身网络出口】登录上游：POST /java/v2/login（x-www-form-urlencoded）。
+     * 用【手机自身网络出口】登录上游：POST /java/sign/login（x-www-form-urlencoded）。
      * 请求头与 HAR 抓包一致：Cookie device + UA 尾 abab/{device} + Origin。
      * 响应是倒序 Base64 的 JSON，取 data.token（32 位）。
      */
@@ -315,11 +315,11 @@ class TokenProvider(
         baseUrl: String, device: String, username: String, password: String
     ): String {
         // 关键：登录前必须先用 device 请求 /java/device/{渠道}/{device} 完成设备注册。
-        // HAR（11:42 抓包）证明浏览器启动顺序为：/java/device/hezi1/{device} → /java/v2/login。
+        // HAR（11:42 抓包）证明浏览器启动顺序为：/java/device/hezi1/{device} → /java/sign/login。
         // 未注册的 device 直接登录会被上游伪装成 404（WAF），这正是"上游登录 HTTP 404"的根因。
         activateDevice(baseUrl, device)
 
-        val url = baseUrl.trimEnd('/') + "/java/v2/login"
+        val url = baseUrl.trimEnd('/') + "/java/sign/login"
         val form = FormBody.Builder(Charsets.UTF_8)
             .add("username", username)
             .add("password", password)
@@ -438,7 +438,7 @@ class TokenProvider(
                                 await fetch('/java/device/${DirectConfig.DEVICE_CHANNEL}/$device?av1=&h265=');
                                 // Cookie 不手动设（forbidden header）：激活的 Set-Cookie 由 WebView
                                 // 自动保存并在同源 fetch 时带回，完全复刻 Safari 行为
-                                var r = await fetch('/java/v2/login', {
+                                var r = await fetch('/java/sign/login', {
                                   method: 'POST',
                                   headers: {
                                     'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'

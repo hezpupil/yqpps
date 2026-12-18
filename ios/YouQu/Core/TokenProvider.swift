@@ -30,7 +30,7 @@ struct Credential: Codable {
 /// 闭环：
 ///   1. get() 先向仓库取缓存 token（可能是本机或其他设备之前回传的），有效直接用；
 ///   2. 仓库为空 / need_refresh → 调 credential 接口拿【加密的账号密码】+ device + base_url；
-///   3. App 内存解密，用【手机自身网络出口】POST /java/v2/login 换 token；
+///   3. App 内存解密，用【手机自身网络出口】POST /java/sign/login 换 token；
 ///   4. 把新 token 通过 action=save 回传仓库，供后期 / 其他设备复用；
 ///   5. 鉴权失效（forceRefresh）→ 先 action=invalidate 上报旧 token，再走 2~4 重新登录。
 ///
@@ -284,14 +284,14 @@ actor TokenProvider {
         return (u, p)
     }
 
-    /// 用【手机自身网络出口】POST /java/v2/login，响应是倒序 Base64 的 JSON，取 data.token
+    /// 用【手机自身网络出口】POST /java/sign/login，响应是倒序 Base64 的 JSON，取 data.token
     private func loginUpstream(baseUrl: String, device: String, username: String, password: String) async throws -> String {
         // 关键：登录前先用 device 请求 /java/device/{渠道}/{device} 激活设备。
-        // 抓包证明浏览器启动顺序为 设备激活 → /java/v2/login；未激活的 device 登录会被伪装成 404。
+        // 抓包证明浏览器启动顺序为 设备激活 → /java/sign/login；未激活的 device 登录会被伪装成 404。
         await activateDevice(baseUrl: baseUrl, device: device)
 
         let root = baseUrl.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        guard let url = URL(string: root + "/java/v2/login") else {
+        guard let url = URL(string: root + "/java/sign/login") else {
             throw TokenError.badURL
         }
         var req = URLRequest(url: url)
