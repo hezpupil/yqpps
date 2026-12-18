@@ -443,7 +443,10 @@ func nativeDispatch(input nativeInput) (any, error) {
 	case "localPlayback":
 		plan, _, err := engine.downloads.localPlan(input.Drama.ID, input.Index)
 		return plan, err
-	case "catalog":
+	case "catalog", "search":
+		// 搜索与列表共用 nativeCatalog：query 非空时走各模块的 Searcher，
+		// 为空时走分类/缓存。两端 ModuleDramaRepository.search 下发的是 action="search"，
+		// 过去此处缺 case 导致落到 default「不支持的应用操作」，所有模块搜索全废。
 		return engine.nativeCatalog(ctx, input)
 	case "cached":
 		if !ValidNativeCategory(canonicalProviderSource(input.Source), input.Category) {

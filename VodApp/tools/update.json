@@ -1,9 +1,9 @@
 {
-  "versionCode": 43,
-  "versionName": "1.0.38",
-  "apkUrl": "https://yq-app.yqnb.lol/app/apk/youqu-1.0.38.apk",
-  "iosUrl": "https://yq-app.yqnb.lol/app/ipa/youqu-1.0.38.ipa",
-  "changelog": "1.0.38 更新说明：\n· 修复无数据：上游登录接口变更，已适配新接口",
+  "versionCode": 44,
+  "versionName": "1.0.39",
+  "apkUrl": "https://yq-app.yqnb.lol/app/apk/youqu-1.0.39.apk",
+  "iosUrl": "https://yq-app.yqnb.lol/app/ipa/youqu-1.0.39.ipa",
+  "changelog": "1.0.39 更新说明：\n· 修复所有模块短剧搜索无法出结果的问题",
   "force": true,
-  "size": 66958755
+  "size": 0
 }
